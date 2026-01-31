@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sielzada</title>
+  <link rel="icon" href="https://via.placeholder.com/32/1d44b8/ffffff?text=S" type="image/png">
+
+  <!-- Nota: evitar CSP demasiado restrictivo si Cloudflare Rocket Loader/inlines scripts están presentes.
+       Mejor configurar CSP desde el servidor cuando la integración esté clara. -->
+  <style>
+    /* (estilos idénticos y optimizados del diseño original) */
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{min-height:100vh;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;position:relative;overflow-x:hidden}
+    .animated-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;overflow:hidden}
+    #neuralCanvas{position:absolute;top:0;left:0;width:100%;height:100%}
+    .neural-title{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(32px,8vw,72px);font-weight:900;color:rgba(29,68,184,0.15);letter-spacing:8px;text-transform:uppercase;pointer-events:none;z-index:1;text-shadow:0 0 30px rgba(29,68,184,0.3);animation:pulse 4s ease-in-out infinite;white-space:nowrap}
+    @keyframes pulse{0%,100%{opacity:.15;transform:translate(-50%,-50%) scale(1)}50%{opacity:.25;transform:translate(-50%,-50%) scale(1.02)}}
+    .container{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .main-card{background:rgba(16,16,16,.9);backdrop-filter:blur(20px);border-radius:20px;padding:32px;width:100%;max-width:420px;border:1px solid rgba(29,68,184,.4);box-shadow:0 0 60px rgba(29,68,184,.3)}
+    .header{text-align:center;margin-bottom:28px}
+    .logo{width:100px;height:100px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,#1d44b8 0%,#0f2557 100%);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;box-shadow:0 10px 40px rgba(29,68,184,.5);letter-spacing:2px;overflow:hidden;border:3px solid rgba(29,68,184,.3)}
+    .app-title{font-size:24px;font-weight:700;margin-bottom:8px;background:linear-gradient(135deg,#1d44b8,#4a9eff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .app-subtitle{font-size:13px;color:#9ca3af}
+    .form-group{margin-bottom:20px}
+    .form-label{display:block;font-size:13px;color:#d1d5db;margin-bottom:8px;font-weight:600}
+    .form-input{width:100%;padding:14px 16px;background:rgba(0,0,0,.5);border:1px solid rgba(29,68,184,.4);border-radius:12px;color:#fff;font-size:15px;transition:all .3s}
+    .form-input:focus{outline:none;border-color:#1d44b8;box-shadow:0 0 0 3px rgba(29,68,184,.2);background:rgba(0,0,0,.7)}
+    .tabs{display:flex;gap:10px;margin-bottom:20px;background:rgba(0,0,0,.4);padding:6px;border-radius:12px;border:1px solid rgba(29,68,184,.2)}
+    .tab{flex:1;padding:12px 16px;border:none;background:transparent;color:#6b7280;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .tab.active{background:linear-gradient(135deg,#1d44b8,#163894);color:#fff;box-shadow:0 4px 16px rgba(29,68,184,.4)}
+    .tab-content{display:none}
+    .tab-content.active{display:block;animation:fadeIn .3s}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .feature-item{background:rgba(0,0,0,.5);border:1px solid rgba(107,114,128,.5);border-radius:10px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+    .feature-icon-wrapper{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,rgba(29,68,184,.3),rgba(29,68,184,.1));display:flex;align-items:center;justify-content:center}
+    .feature-icon{width:24px;height:24px;object-fit:contain}
+    .feature-info{flex:1}
+    .feature-title{font-size:15px;font-weight:600;color:#f3f4f6;margin-bottom:4px}
+    .feature-desc{font-size:12px;color:#9ca3af;line-height:1.4}
+    .toggle-btn{width:52px;height:30px;border-radius:15px;background:#374151;border:none;cursor:pointer;display:inline-flex;align-items:center;padding:3px;justify-content:flex-start;transition:background .3s;flex-shrink:0}
+    .toggle-thumb{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .25s}
+    .toggle-btn[aria-checked="true"]{background:linear-gradient(135deg,#1d44b8,#2563eb)}
+    .toggle-btn[aria-checked="true"] .toggle-thumb{transform:translateX(22px)}
+    .btn{width:100%;padding:14px 24px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;margin-top:20px;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;justify-content:center}
+    .btn-primary{background:linear-gradient(135deg,#1d44b8,#2563eb);color:#fff;box-shadow:0 6px 20px rgba(29,68,184,.4)}
+    .btn-success{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;box-shadow:0 6px 20px rgba(37,211,102,.3);margin-top:15px}
+    .info-box{background:rgba(0,0,0,.4);padding:16px;border-radius:10px;border:1px solid rgba(107,114,128,.5);margin-bottom:16px}
+    .info-label{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+    .info-value{font-size:16px;font-weight:600;color:#4ade80}
+    .info-subtext{font-size:11px;color:#6b7280;margin-top:4px}
+    .social-links{display:grid;gap:10px}
+    .social-link{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;transition:all .3s}
+    .social-whatsapp{background:#25D366;color:#fff}
+    .social-instagram{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff}
+    .hidden{display:none!important}
+    #toast{position:fixed;bottom:-100px;left:50%;transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:14px 24px;border-radius:12px;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.4);backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px;transition:bottom .5s ease-in-out;z-index:100}
+    #toast.active{bottom:20px}
+    #toast.success{border-left:4px solid #4ade80}
+    #toast.error{border-left:4px solid #ef4444}
+    #toast.loading{border-left:4px solid #3b82f6}
+    #keyInfoLogin{margin-top:20px;padding:16px;background:rgba(29,68,184,.1);border:1px solid rgba(29,68,184,.2);border-radius:10px;text-align:center}
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0s !important; transition-duration: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="animated-bg">
+    <canvas id="neuralCanvas" aria-hidden="true"></canvas>
+    <div class="neural-title" aria-hidden="true">Sielzada</div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"><span id="toastIcon"></span><span id="toastMessage"></span></div>
+
+  <div id="loadingScreen" class="container" aria-hidden="true">
+    <div class="logo" aria-hidden="true">
+      <img src="images/logo.gif" alt="Sielzada Loading" onerror="this.parentElement.textContent='S'">
+    </div>
+  </div>
+
+  <main id="appRoot" class="container" role="main">
+    <section id="loginScreen" class="hidden" aria-labelledby="appTitle">
+      <div class="main-card">
+        <header class="header">
+          <div class="logo" aria-hidden="true">
+            <img src="images/logo.png" alt="Sielzada Logo" onerror="this.parentElement.textContent='S'">
+          </div>
+          <h1 id="appTitle" class="app-title">Sielzada</h1>
+          <p class="app-subtitle">Valide sua key para continuar</p>
+        </header>
+
+        <form id="loginForm" autocomplete="off" novalidate>
+          <div class="form-group">
+            <label for="keyInput" class="form-label">Sua Key</label>
+            <input type="text" id="keyInput" class="form-input" placeholder="Cole sua key aqui" inputmode="latin" aria-describedby="keyHelp">
+            <div id="keyHelp" style="font-size:12px;color:#6b7280;margin-top:6px;">Dica: cole sua key e pressione Validar Key.</div>
+          </div>
+          <button type="submit" id="loginBtn" class="btn btn-primary">Validar Key</button>
+        </form>
+
+        <a href="https://discord.gg/KEGQjmzu3H" target="_blank" class="btn btn-success" rel="noopener noreferrer">Comprar Key</a>
+
+        <div id="keyInfoLogin" class="info-box hidden" aria-live="polite">
+          <div class="info-label">Válido até</div>
+          <div id="validUntilLogin" class="info-value"></div>
+          <div id="timeLeftLogin" class="info-subtext"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mainApp" class="hidden" aria-hidden="true">
+      <div class="main-card" role="region" aria-label="Aplicación principal">
+        <div class="tabs" role="tablist" aria-label="Secciones">
+          <button class="tab active" data-tab="features" role="tab" aria-selected="true">Funções</button>
+          <button class="tab" data-tab="info" role="tab" aria-selected="false">Informações</button>
+        </div>
+
+        <div id="features" class="tab-content active" role="tabpanel">
+          <div id="featuresList" aria-live="polite"></div>
+          <button id="injectBtn" class="btn btn-primary">Ativar Funções</button>
+        </div>
+
+        <div id="info" class="tab-content" role="tabpanel" aria-hidden="true">
+          <div class="info-box">
+            <div class="info-label">Expira em</div>
+            <div id="expirationDate" class="info-value"></div>
+            <div id="daysLeft" class="info-subtext"></div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Contato</div>
+            <div class="social-links">
+              <a href="https://discord.gg/KEGQjmzu3H" target="_blank" rel="noopener noreferrer" class="social-link social-whatsapp">DISCORD</a>
+              <a href="https://www.instagram.com/sielxis" target="_blank" rel="noopener noreferrer" class="social-link social-instagram">Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- JS principal separado -->
+  <script src="app.js" defer></script>
+  <!-- Rocket Loader de Cloudflare: si Cloudflare inyecta, puede aparecer automáticamente -->
+</body>
+</html>
